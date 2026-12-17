@@ -222,7 +222,11 @@ function ScheduleTourWidget({
   const [idvStatus, setIdvStatus] = useState<
     "idle" | "loading" | "verifying" | "verified" | "failed"
   >("idle");
-  const [idvProgress, setIdvProgress] = useState(0);
+  const [idvStep, setIdvStep] = useState(0);
+  const [idvCountry, setIdvCountry] = useState("United States");
+  const [idvPhone, setIdvPhone] = useState("");
+  const [idvDob, setIdvDob] = useState("");
+  const [idvRemember, setIdvRemember] = useState<boolean | null>(null);
 
   /* Reset on open */
   useEffect(() => {
@@ -241,7 +245,11 @@ function ScheduleTourWidget({
       setSubmitted(false);
       setMinimized(false);
       setIdvStatus("idle");
-      setIdvProgress(0);
+      setIdvStep(0);
+      setIdvCountry("United States");
+      setIdvPhone("");
+      setIdvDob("");
+      setIdvRemember(null);
     }
   }, [open]);
 
@@ -634,209 +642,280 @@ function ScheduleTourWidget({
               {/* ---- Plaid Identity Verification (Self-Guided only) ---- */}
               {tourType === "self" && (
                 <div className="border border-gray-200 rounded-lg overflow-hidden">
-                  {/* IDV header */}
+                  {/* IDV header bar */}
                   <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 border-b border-gray-200">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="w-4 h-4 text-[#111]"
-                      fill="currentColor"
-                    >
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#111]" fill="currentColor">
                       <path d="M20.33 6.55 13.1 2.14a2.2 2.2 0 0 0-2.2 0L3.67 6.55A2.2 2.2 0 0 0 2.57 8.5v8.42c0 .78.42 1.5 1.1 1.89l7.23 4.41a2.2 2.2 0 0 0 2.2 0l7.23-4.41a2.19 2.19 0 0 0 1.1-1.89V8.5c0-.78-.42-1.5-1.1-1.95Z" />
                     </svg>
-                    <span className="text-xs font-semibold text-gray-800">
-                      Identity Verification
-                    </span>
-                    <span className="text-[10px] text-gray-400 ml-auto">
-                      powered by Plaid
-                    </span>
+                    <span className="text-xs font-semibold text-gray-800">Identity Verification</span>
+                    <span className="text-[10px] text-gray-400 ml-auto">powered by Plaid</span>
                   </div>
 
-                  {/* IDV body */}
+                  {/* IDV body — multi-screen Plaid simulation */}
                   <div className="bg-white">
+
+                    {/* --- Screen 0: Welcome / Intro --- */}
                     {idvStatus === "idle" && (
-                      <div className="p-4 text-center space-y-3">
-                        <div className="w-10 h-10 mx-auto rounded-full bg-gray-100 flex items-center justify-center">
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="w-5 h-5 text-gray-500"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={1.5}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
-                            />
-                          </svg>
+                      <div className="p-5 space-y-4">
+                        <div className="flex justify-center">
+                          <div className="w-14 h-14 rounded-full bg-[#ef4444] flex items-center justify-center">
+                            <svg viewBox="0 0 24 24" className="w-7 h-7" fill="white">
+                              <path d="M20.33 6.55 13.1 2.14a2.2 2.2 0 0 0-2.2 0L3.67 6.55A2.2 2.2 0 0 0 2.57 8.5v8.42c0 .78.42 1.5 1.1 1.89l7.23 4.41a2.2 2.2 0 0 0 2.2 0l7.23-4.41a2.19 2.19 0 0 0 1.1-1.89V8.5c0-.78-.42-1.5-1.1-1.95Z" />
+                            </svg>
+                          </div>
                         </div>
-                        <p className="text-xs text-gray-600 leading-relaxed">
-                          Self-guided tours require identity verification for
-                          building access. This takes about 2 minutes.
+                        <div className="text-center">
+                          <h4 className="text-sm font-bold text-gray-900">To continue, we need to verify your identity</h4>
+                        </div>
+                        <div className="space-y-3 text-xs text-gray-600">
+                          <div className="flex gap-2.5">
+                            <span className="text-[#ef4444] mt-0.5">⚡</span>
+                            <div>
+                              <p className="font-semibold text-gray-800">Fast and secure</p>
+                              <p className="text-[11px] text-gray-500">The process usually takes just a few minutes and is encrypted.</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-2.5">
+                            <span className="text-[#ef4444] mt-0.5">🔒</span>
+                            <div>
+                              <p className="font-semibold text-gray-800">How we verify you</p>
+                              <p className="text-[11px] text-gray-500">Our identity verification provider carefully checks your identity and consent. For more info, see their Privacy Statement.</p>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="text-[9px] text-gray-400 text-center">
+                          By continuing, I agree to the <span className="underline">Entrata Privacy Policy</span>
                         </p>
                         <button
                           onClick={() => {
                             setIdvStatus("loading");
-                            setTimeout(() => setIdvStatus("verifying"), 1500);
+                            setTimeout(() => { setIdvStatus("verifying"); setIdvStep(0); }, 1200);
                           }}
-                          className="w-full bg-[#111] hover:bg-black text-white text-xs font-medium py-2.5 rounded transition"
+                          className="w-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold py-3 rounded-lg transition"
                         >
-                          Verify my identity
+                          Continue
                         </button>
                       </div>
                     )}
 
+                    {/* --- Loading spinner --- */}
                     {idvStatus === "loading" && (
-                      <div className="p-6 text-center space-y-3">
-                        <div className="w-8 h-8 mx-auto border-2 border-gray-200 border-t-[#111] rounded-full animate-spin" />
-                        <p className="text-xs text-gray-500">
-                          Connecting to Plaid…
-                        </p>
+                      <div className="p-8 text-center space-y-3">
+                        <div className="w-8 h-8 mx-auto border-2 border-gray-200 border-t-[#ef4444] rounded-full animate-spin" />
+                        <p className="text-xs text-gray-500">Connecting to Plaid…</p>
                       </div>
                     )}
 
+                    {/* --- Verifying screens --- */}
                     {idvStatus === "verifying" && (
-                      <div className="p-4 space-y-3">
-                        {/* Simulated Plaid IDV iframe */}
-                        <div className="border border-gray-200 rounded bg-[#fafafa] p-4 space-y-3">
-                          <div className="flex items-center gap-2">
-                            <svg
-                              viewBox="0 0 24 24"
-                              className="w-4 h-4"
-                              fill="#111"
+                      <div className="p-5 space-y-4">
+                        {/* Top label */}
+                        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Basic info needed</p>
+
+                        {/* Screen 1: Where do you live? */}
+                        {idvStep === 0 && (
+                          <>
+                            <div>
+                              <h4 className="text-sm font-bold text-gray-900 mb-1">Where do you live?</h4>
+                              <p className="text-[11px] text-gray-500">This information is required by our verification provider.</p>
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-medium text-gray-700 mb-1 block">Country</label>
+                              <select
+                                value={idvCountry}
+                                onChange={(e) => setIdvCountry(e.target.value)}
+                                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#ef4444]"
+                              >
+                                <option>United States</option>
+                                <option>Canada</option>
+                                <option>United Kingdom</option>
+                                <option>Other</option>
+                              </select>
+                            </div>
+                          </>
+                        )}
+
+                        {/* Screen 2: Phone number */}
+                        {idvStep === 1 && (
+                          <>
+                            <div>
+                              <h4 className="text-sm font-bold text-gray-900 mb-1">Phone number</h4>
+                              <p className="text-[11px] text-gray-500">We&apos;ll text a one-time code to verify your phone number.</p>
+                            </div>
+                            <div className="flex border border-gray-300 rounded-lg overflow-hidden focus-within:border-[#ef4444]">
+                              <div className="flex items-center gap-1 px-3 bg-gray-50 border-r border-gray-200 text-xs text-gray-600 shrink-0">
+                                <span>🇺🇸</span>
+                                <span>+1</span>
+                              </div>
+                              <input
+                                type="tel"
+                                value={idvPhone}
+                                onChange={(e) => setIdvPhone(e.target.value)}
+                                placeholder="(000) 000-0000"
+                                className="flex-1 px-3 py-2.5 text-xs text-gray-800 focus:outline-none"
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        {/* Screen 3: Date of birth */}
+                        {idvStep === 2 && (
+                          <>
+                            <div>
+                              <h4 className="text-sm font-bold text-gray-900 mb-1">Date of birth</h4>
+                              <p className="text-[11px] text-gray-500">Required for identity verification.</p>
+                            </div>
+                            <div className="flex justify-center">
+                              <input
+                                type="date"
+                                value={idvDob}
+                                onChange={(e) => setIdvDob(e.target.value)}
+                                className="border border-gray-300 rounded-lg px-4 py-3 text-lg text-gray-800 text-center focus:outline-none focus:border-[#ef4444] w-full"
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        {/* Screen 4: Selfie — camera preview */}
+                        {idvStep === 3 && (
+                          <>
+                            <div>
+                              <h4 className="text-sm font-bold text-gray-900 mb-1">Selfie</h4>
+                              <p className="text-[11px] text-gray-500">We need a quick selfie to match your photo ID.</p>
+                            </div>
+                            <div className="flex flex-col items-center gap-3">
+                              <div className="w-28 h-28 rounded-full bg-gray-900 border-4 border-gray-200 flex items-center justify-center overflow-hidden">
+                                <svg className="w-16 h-16 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0" />
+                                </svg>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                                Align your face with the frame
+                              </div>
+                            </div>
+                          </>
+                        )}
+
+                        {/* Screen 5: Remember me */}
+                        {idvStep === 4 && (
+                          <>
+                            <div>
+                              <h4 className="text-sm font-bold text-gray-900 mb-1">Remember me next time?</h4>
+                              <p className="text-[11px] text-gray-500">Learn more about Remember Me</p>
+                            </div>
+                            <div className="border border-[#ef4444] rounded-lg p-3 bg-red-50 space-y-2">
+                              <p className="text-xs font-semibold text-gray-800">Remember me</p>
+                              <p className="text-[10px] text-gray-500 leading-relaxed">
+                                A linked token is registered to your account so that the same device can be recognized by Plaid and verification can be faster. For more information, see the Privacy Statement.
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setIdvRemember(true);
+                                setIdvStep(5);
+                                setTimeout(() => setIdvStatus("verified"), 1200);
+                              }}
+                              className="w-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold py-3 rounded-lg transition"
                             >
-                              <path d="M20.33 6.55 13.1 2.14a2.2 2.2 0 0 0-2.2 0L3.67 6.55A2.2 2.2 0 0 0 2.57 8.5v8.42c0 .78.42 1.5 1.1 1.89l7.23 4.41a2.2 2.2 0 0 0 2.2 0l7.23-4.41a2.19 2.19 0 0 0 1.1-1.89V8.5c0-.78-.42-1.5-1.1-1.95Z" />
-                            </svg>
-                            <span className="text-xs font-semibold">
-                              Plaid Identity Verification
-                            </span>
+                              Remember me
+                            </button>
+                            <button
+                              onClick={() => {
+                                setIdvRemember(false);
+                                setIdvStep(5);
+                                setTimeout(() => setIdvStatus("verified"), 1200);
+                              }}
+                              className="w-full text-xs text-gray-500 hover:text-gray-700 py-1 transition"
+                            >
+                              Not now
+                            </button>
+                          </>
+                        )}
+
+                        {/* Screen 5: Processing... (brief) */}
+                        {idvStep === 5 && (
+                          <div className="py-6 text-center space-y-3">
+                            <div className="w-8 h-8 mx-auto border-2 border-gray-200 border-t-[#ef4444] rounded-full animate-spin" />
+                            <p className="text-xs text-gray-500">Verifying your identity…</p>
                           </div>
+                        )}
 
-                          <p className="text-[11px] text-gray-500">
-                            Confirm your identity to receive building access for
-                            your self-guided tour.
-                          </p>
-
-                          {/* Progress steps */}
-                          <div className="space-y-2">
-                            {[
-                              "Personal information",
-                              "ID document upload",
-                              "Selfie verification",
-                            ].map((label, i) => {
-                              const done = idvProgress > i;
-                              const active = idvProgress === i;
-                              return (
-                                <button
-                                  key={label}
-                                  onClick={() => {
-                                    if (active) {
-                                      setIdvProgress(i + 1);
-                                      if (i === 2) {
-                                        setTimeout(
-                                          () => setIdvStatus("verified"),
-                                          800
-                                        );
-                                      }
-                                    }
-                                  }}
-                                  disabled={!active}
-                                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded text-left text-xs transition ${
-                                    done
-                                      ? "bg-green-50 text-green-700"
-                                      : active
-                                        ? "bg-white border border-gray-300 text-gray-900 hover:border-gray-400 cursor-pointer"
-                                        : "bg-gray-100 text-gray-400 cursor-default"
+                        {/* Progress dots (screens 0-4) */}
+                        {idvStep <= 4 && (
+                          <>
+                            <button
+                              onClick={() => {
+                                if (idvStep < 4) {
+                                  setIdvStep(idvStep + 1);
+                                }
+                              }}
+                              className="w-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold py-3 rounded-lg transition"
+                              style={{ display: idvStep === 4 ? "none" : undefined }}
+                            >
+                              Continue
+                            </button>
+                            <div className="flex justify-center gap-1.5 pt-1">
+                              {[0, 1, 2, 3, 4].map((i) => (
+                                <div
+                                  key={i}
+                                  className={`w-1.5 h-1.5 rounded-full transition ${
+                                    i === idvStep ? "bg-gray-800" : "bg-gray-300"
                                   }`}
-                                >
-                                  {done ? (
-                                    <svg
-                                      className="w-4 h-4 text-green-600 shrink-0"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth={2}
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                                      />
-                                    </svg>
-                                  ) : (
-                                    <span
-                                      className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center text-[9px] font-bold ${
-                                        active
-                                          ? "border-[#111] text-[#111]"
-                                          : "border-gray-300 text-gray-400"
-                                      }`}
-                                    >
-                                      {i + 1}
-                                    </span>
-                                  )}
-                                  <span>
-                                    {label}
-                                    {active && (
-                                      <span className="text-[10px] text-gray-400 ml-1">
-                                        — click to complete
-                                      </span>
-                                    )}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <p className="text-[9px] text-gray-400 text-center pt-1">
-                            Your data is encrypted and handled securely by Plaid.
-                          </p>
-                        </div>
+                                />
+                              ))}
+                            </div>
+                          </>
+                        )}
                       </div>
                     )}
 
+                    {/* --- Verified screen --- */}
                     {idvStatus === "verified" && (
-                      <div className="p-4 text-center space-y-2">
-                        <div className="w-10 h-10 mx-auto rounded-full bg-green-100 flex items-center justify-center">
-                          <svg
-                            className="w-5 h-5 text-green-600"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                            />
-                          </svg>
+                      <div className="p-5 text-center space-y-3">
+                        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Verification complete</p>
+                        <div className="flex justify-center">
+                          <div className="w-16 h-16 rounded-full border-2 border-[#ef4444] flex items-center justify-center">
+                            <svg className="w-8 h-8 text-[#ef4444]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                            </svg>
+                          </div>
                         </div>
-                        <p className="text-xs font-medium text-green-700">
-                          Identity verified
-                        </p>
-                        <p className="text-[10px] text-gray-400">
-                          You're approved for self-guided building access.
-                        </p>
+                        <h4 className="text-sm font-bold text-gray-900">Successfully verified</h4>
+                        <p className="text-[11px] text-gray-500">You&apos;re all set.</p>
+                        <button
+                          onClick={() => {/* already verified, button is decorative */}}
+                          className="w-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold py-3 rounded-lg transition"
+                        >
+                          Finish
+                        </button>
                       </div>
                     )}
 
+                    {/* --- Failed screen --- */}
                     {idvStatus === "failed" && (
-                      <div className="p-4 text-center space-y-2">
-                        <div className="w-10 h-10 mx-auto rounded-full bg-red-100 flex items-center justify-center">
-                          <X size={20} className="text-red-600" />
+                      <div className="p-5 text-center space-y-3">
+                        <p className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Action required</p>
+                        <div className="flex justify-center">
+                          <div className="w-16 h-16 rounded-full border-2 border-[#ef4444] flex items-center justify-center">
+                            <X size={28} className="text-[#ef4444]" />
+                          </div>
                         </div>
-                        <p className="text-xs font-medium text-red-700">
-                          Verification failed
-                        </p>
-                        <p className="text-[10px] text-gray-400">
-                          Please try again or choose a different tour type.
+                        <h4 className="text-sm font-bold text-gray-900">Unable to verify your identity</h4>
+                        <p className="text-[11px] text-gray-500">
+                          Please try again or contact support if the issue persists.
                         </p>
                         <button
                           onClick={() => {
                             setIdvStatus("idle");
-                            setIdvProgress(0);
+                            setIdvStep(0);
+                            setIdvPhone("");
+                            setIdvDob("");
+                            setIdvRemember(null);
                           }}
-                          className="text-xs text-[#8a6d50] underline"
+                          className="w-full bg-[#ef4444] hover:bg-[#dc2626] text-white text-xs font-semibold py-3 rounded-lg transition"
                         >
                           Try again
                         </button>
